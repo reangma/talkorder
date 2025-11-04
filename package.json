@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@google/genai": "^1.28.0",
+    "@supabase/supabase-js": "^2.78.0"
+  }
+}
