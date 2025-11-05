@@ -35,7 +35,7 @@ class Database {
         return data;
     }
 }
-module.exports = Database;
+module.exports ={ Database};
 if (require.main === module) {
     const requestData = (quest) => {
         const db = new Database();
