@@ -20,6 +20,7 @@ app.post('/api', (req, res) => {
     // 카카오가 보낸 JSON 객체 안의 
     // userRequest 라는 객체 안의
     // utterance 라는 값에 사용자의 채팅 내용이 들어있습니다.
+    console.log(req.body);
     const userMessage = req.body.userRequest.utterance;
 
     // (3) userMessage 변수에 "채팅친 내용"이 잘 들어갔는지 확인
