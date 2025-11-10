@@ -17,6 +17,7 @@ class Database {
     }
     async fetchData(table, query) {
         console.log("Original Query:", typeof query);
+        // Full-Text Search를 위한 쿼리 변환
         query = query.replace(/['&|!():*<>\\]/g, ' ').trim();
         var ftsQuery = query.split(' ')
             .map(term => `'${term}'`)
