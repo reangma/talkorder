@@ -15,7 +15,18 @@ class Database {
         }
         return insertedData;
     }
-    async fetchData(table, query) {
+    async deleteData(table, attribute, value) {
+        
+        const { data, error } = await this.supabase
+            .from(table)
+            .delete()
+            .eq(attribute, value);
+        if (error) {
+            throw error;
+        }
+        return data;
+    }
+    async fetchData(table, colume, query) {
         console.log("Original Query:", typeof query);
         // Full-Text Search를 위한 쿼리 변환
         query = query.replace(/['&|!():*<>\\]/g, ' ').trim();
@@ -28,7 +39,7 @@ class Database {
             .from(table)
             .select('*')
             .or(
-                "title.fts." + ftsQuery + ",content.fts." + ftsQuery
+                `${colume}.fts.` + ftsQuery
             )
         if (error) {
             throw error;
@@ -38,27 +49,37 @@ class Database {
 }
 module.exports ={ Database};
 if (require.main === module) {
-    const requestData = (quest) => {
-        const db = new Database();
-        db.fetchData('notice', quest).then(data => {
+    // code
 
+    async function main() {
+        var input = "talk order 에 대해 알려줘"
+
+        const db = new Database();
+
+        // fetch code
+        await db.fetchData('service', 'name', input).then(data => {
             console.dir(data, { depth: null });
         }).catch(err => {
             console.error('Error:', err);
         });
+
+        await db.deleteData('service', 'bot_id', 'this is test').then(data=>{
+            console.log('Deleted Data:', data);
+        }
+        ).catch(err=>{
+            console.error('Error:', err);
+        });
+
+        //insert code
+        var data = {name:"이것은 테스트",bot_id:"this is test"}
+        await db.insertData('service',data).then(data=>{
+            console.log('Inserted Data:', data);
+        }).catch(err=>{
+            console.error('Error:', err);
+        });
     }
-    input = "2025년도 신규 장학생 선발에 대해 알려줘"
-    requestData(input);
     
-    // db.insertData('notice', {article_id : 1, title: 'Test', content: 'This is a test notice.'})
-    //     .then(data => {
-    //         console.log('Inserted Data:', data);
-    //         return db.fetchData('notice', {title: 'Test' });
-    //     })
-    //     .then(data => {
-    //         console.log('Fetched Data:', data);
-    //     })
-    //     .catch(err => {
-    //         console.error('Error:', err);
-    //     });
+    main();
+    
+
 }

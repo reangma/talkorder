@@ -8,6 +8,23 @@ class AI{
         });
 
     }
+    getKeywords(text){
+        return new Promise((resolve, reject)=>{
+            this.AIClient.models.generateContent({
+                model: 'gemini-2.5-flash',
+                contents:`다음 문장에서 핵심 키워드들을 최대 5개까지 추출해줘. 문장: ${text}`,
+                maxOutputTokens: 256,
+                config:{
+                    systemInstruction: "핵심 키워드만 콤마(,)로 구분해서 출력해줘."
+                }
+            }).then(response=>{
+                resolve(response.text);
+            }).catch(err=>{
+                reject(err);
+            });
+        });
+    }
+
     ask(question, data){
         var inputContentData = `질문 : ${question}\n관련 데이터: ${JSON.stringify(data)}`;
         return new Promise((resolve, reject)=>{
