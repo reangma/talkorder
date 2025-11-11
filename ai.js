@@ -12,7 +12,7 @@ class AI{
         return new Promise((resolve, reject)=>{
             this.AIClient.models.generateContent({
                 model: 'gemini-2.5-flash',
-                contents:`다음 문장에서 데이터베이스를 검색할 키워드를 뽑아줘. 매뉴 문장: ${text}`,
+                contents:`다음 문장에서 데이터베이스를 검색할 키워드를 뽑아줘. 겹쳐도 돼 매뉴 문장: ${text}`,
                 maxOutputTokens: 256,
                 config:{
                     systemInstruction: "해당 키워드를 , 로 구분하여 출력해줘."
