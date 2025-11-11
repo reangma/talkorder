@@ -8,17 +8,17 @@ class AI{
         });
 
     }
-    getKeywords(text){
+    getMenuKeywords(text){
         return new Promise((resolve, reject)=>{
             this.AIClient.models.generateContent({
                 model: 'gemini-2.5-flash',
-                contents:`다음 문장에서 핵심 키워드들을 최대 5개까지 추출해줘. 문장: ${text}`,
+                contents:`다음 문장에서 데이터베이스를 검색할 키워드를 뽑아줘. 매뉴 문장: ${text}`,
                 maxOutputTokens: 256,
                 config:{
-                    systemInstruction: "핵심 키워드만 콤마(,)로 구분해서 출력해줘."
+                    systemInstruction: "해당 키워드를 , 로 구분하여 출력해줘."
                 }
             }).then(response=>{
-                resolve(response.text);
+                resolve(response.text.split(',').map(item=>item.trim()));
             }).catch(err=>{
                 reject(err);
             });

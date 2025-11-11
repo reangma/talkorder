@@ -6,6 +6,7 @@ class Database {
         this.supabase = createClient(config.SUPABASE_URL, config.SUPABASE_KEY);
     }
 
+    // Select Data
     async insertData(table, data) {
         const { data: insertedData, error } = await this.supabase
             .from(table)
@@ -15,6 +16,7 @@ class Database {
         }
         return insertedData;
     }
+    // Delete Data
     async deleteData(table, attribute, value) {
         
         const { data, error } = await this.supabase
@@ -26,60 +28,76 @@ class Database {
         }
         return data;
     }
-    async fetchData(table, colume, query) {
-        console.log("Original Query:", typeof query);
-        // Full-Text Search를 위한 쿼리 변환
-        query = query.replace(/['&|!():*<>\\]/g, ' ').trim();
-        var ftsQuery = query.split(' ')
-            .map(term => `'${term}'`)
-            .join(' | '); // OR(|)
-        console.log("FTS Query:", ftsQuery);
-
-        const { data, error } = await this.supabase
+    // Fetch Data
+    async fetchData(table,options={}) {
+        //option 에서 넣을 수 있는 데이터들
+        const {
+            select = '*',
+            andConditions = {},
+            orLikeConditions = {}
+        } = options;
+        console.log(andConditions, orLikeConditions);
+        let queryBuilder = this.supabase
             .from(table)
-            .select('*')
-            .or(
-                `${colume}.fts.` + ftsQuery
-            )
+            .select(select);
+        
+        // AND 조건
+        queryBuilder = queryBuilder.match(andConditions);
+
+        // 4. [OR 조건] 생성 (예: "name.like.%아메%,content.like.%아메%")
+        const orStrings = [];
+        for (const key in orLikeConditions) {
+            if (Object.hasOwnProperty.call(orLikeConditions, key)) {
+                const value = orLikeConditions[key];
+                console.log(typeof value)
+                if(typeof value === 'object' && Array.isArray(value)){
+                    value.forEach(val=>{
+                        orStrings.push(`${key}.like.%${val}%`);
+                    });
+                    continue;
+                }
+                else{
+                    orStrings.push(`${key}.like.%${value}%`);
+                }
+                // "컬럼.like.%값%" 형식의 문자열 생성 
+            }
+        }
+
+        // 5. [OR 조건] 쿼리에 추가
+        if (orStrings.length > 0) {
+            queryBuilder = queryBuilder.or(orStrings.join(',')); // 쉼표로 연결
+        }
+
+        // 6. [최종 실행] 조립된 쿼리를 실행
+        const { data, error } = await queryBuilder;
+
         if (error) {
             throw error;
         }
         return data;
     }
 }
+
 module.exports ={ Database};
 if (require.main === module) {
-    // code
+    (async () => {
+        try {
+            const db = new Database();
+            
+            const results = await db.fetchData('menu', {
+                select: 'name, price', // name과 price 컬럼만 가져오기
+                andConditions: {
+                    service_id: 10000 // AND 조건
+                },
+                orLikeConditions: {
+                    name:['아이스아메리카노', '라떼'], // OR LIKE 조건
+                }
+            });
 
-    async function main() {
-        var input = "talk order 에 대해 알려줘"
+            console.log('Fetched Data:', results);
 
-        const db = new Database();
-
-        // fetch code
-        await db.fetchData('service', 'name', input).then(data => {
-            console.dir(data, { depth: null });
-        }).catch(err => {
-            console.error('Error:', err);
-        });
-
-        await db.deleteData('service', 'bot_id', 'this is test').then(data=>{
-            console.log('Deleted Data:', data);
+        } catch (err) {
+            console.error('Error:', err.message);
         }
-        ).catch(err=>{
-            console.error('Error:', err);
-        });
-
-        //insert code
-        var data = {name:"이것은 테스트",bot_id:"this is test"}
-        await db.insertData('service',data).then(data=>{
-            console.log('Inserted Data:', data);
-        }).catch(err=>{
-            console.error('Error:', err);
-        });
-    }
-    
-    main();
-    
-
+    })();
 }
