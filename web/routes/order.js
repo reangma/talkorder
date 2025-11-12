@@ -4,3 +4,5 @@ const router = express.Router();
 router.get('/', (req, res) => {
     res.send('Order Home Page');
 });
+
+module.exports = router;

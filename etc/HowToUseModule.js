@@ -2,9 +2,9 @@
 const express = require('express');
 const app = express();
 const port = 3000; // 서버가 실행될 포트
-const {Database} = require('./db');
-const {AI} = require('./ai');
-const config = require('./config');
+const {Database} = require('../src/db');
+const {AI} = require('../src/ai');
+const config = require('../src/config');
 const path = require('path');
 
 async function main(){
