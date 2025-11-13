@@ -7,6 +7,8 @@ class Database {
     }
 
     // Select Data
+    // Insert Data
+    // data: {column1: value1, column2: value2, ...}
     async insertData(table, data) {
         const { data: insertedData, error } = await this.supabase
             .from(table)
@@ -17,6 +19,7 @@ class Database {
         return insertedData;
     }
     // Delete Data
+    // attribute: column name, value: value to match
     async deleteData(table, attribute, value) {
         
         const { data, error } = await this.supabase
@@ -29,6 +32,11 @@ class Database {
         return data;
     }
     // Fetch Data
+    //options: {
+    //   select: 'column1, column2', // columns to select
+    //   andConditions: {columnA: valueA, columnB: valueB}, // AND conditions
+    //   orLikeConditions: {columnC: valueC, columnD: valueD} // OR LIKE conditions
+    //}
     async fetchData(table,options={}) {
         //option 에서 넣을 수 있는 데이터들
         const {
