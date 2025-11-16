@@ -1,14 +1,133 @@
-<DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="ko">
 <head>
-    <title>Order Page</title>
-    <link rel="stylesheet" type="text/css" href="./css/order.css">
-    <script src="/scripts/order.js" defer></script>
+  <meta charset="utf-8" />
+  <title>사업자용 주문 대시보드</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- CSS 적용 -->
+  <link rel="stylesheet" href="/web/css/order-style.css" />
 </head>
+
 <body>
-    <h1>Welcome to the Order Page</h1>
-    <div id="order-container">
-        <!-- Order content will be dynamically loaded here -->
+  <!-- 상단 영역 -->
+  <header class="topbar">
+    <div class="topbar__inner">
+
+      <!-- 왼쪽 로고 + 제목 -->
+      <div class="topbar__title">
+        <span class="logo">🍳</span>
+        <strong>사업자용 주문 대시보드</strong>
+        <span id="conn-pill" class="pill pill--ok">연결됨</span>
+      </div>
+
+      <!-- 오른쪽 검색 / 필터 / 새로고침 -->
+      <div class="topbar__tools">
+        <input id="search-input" class="input" type="text"
+               placeholder="주문번호 / 고객명 / 메뉴 검색" />
+
+        <select id="status-filter" class="select">
+          <option value="all">전체 상태</option>
+          <option value="pending">대기</option>
+          <option value="cooking">조리중</option>
+          <option value="ready">조리완료</option>
+          <option value="declined">거절</option>
+        </select>
+
+        <button id="refresh-btn" class="btn">새로고침</button>
+      </div>
     </div>
+  </header>
+
+  <!-- ✨ 메인 레이아웃 (가로 2열) -->
+  <main class="app">
+    <!-- 왼쪽: 주문 목록 -->
+    <section class="panel panel--left">
+      <div class="panel__head">
+        <h2>실시간 주문 목록</h2>
+      </div>
+
+      <div id="list" class="order-list">
+        <% if (!orders || orders.length === 0) { %>
+          <p class="muted">아직 들어온 주문이 없습니다.</p>
+        <% } else { %>
+
+          <% orders.forEach(function(order){ 
+               const items = order.items || [];
+               let total = 0;
+               items.forEach(i => total += (i.price_at_order || 0) * (i.count || 0));
+          %>
+
+            <article class="order-card" data-id="<%= order.order_id %>">
+              <div class="order-card__row">
+                <!-- 화면에 보여줄 주문번호 -->
+                <span class="order-no">#<%= order.displayOrderNo || order.order_id %></span>
+
+                <span class="badge badge--<%= order.status %>">
+                  <% 
+                    const st = order.status;
+                    const label =
+                      st === 'pending'  ? '대기' :
+                      st === 'cooking'  ? '조리중' :
+                      st === 'ready'    ? '조리완료' :
+                      st === 'declined' ? '거절' : st;
+                  %>
+                  <%= label %>
+                </span>
+              </div>
+
+              <div class="order-card__row">
+                <span class="order-time">
+                  <%= new Date(order.created_at).toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' }) %>
+                </span>
+                <span class="order-price"><%= total.toLocaleString('ko-KR') %>원</span>
+              </div>
+
+              <div class="order-card__items">
+                <% items.forEach(it => { %>
+                  <div class="order-card__item">
+                    <span class="name"><%= it.menu_name %></span>
+                    <span class="qty">x<%= it.count %></span>
+                  </div>
+                <% }) %>
+              </div>
+            </article>
+
+          <% }) %>
+
+        <% } %>
+      </div>
+    </section>
+
+    <!-- 오른쪽: 주문 상세 -->
+    <section class="panel panel--right">
+      <div class="panel__head">
+        <h2>주문 상세</h2>
+      </div>
+
+      <div id="detail" class="detail">
+        <p class="muted">좌측에서 주문을 선택하세요.</p>
+      </div>
+
+      <div class="line"></div>
+
+      <div id="actions" class="detail-actions">
+        <p class="muted">상세 주문 선택 후 조작 가능합니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 하단 Toast -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- JS로 서버 데이터 전달 -->
+  <script>
+    window.__SERVICE_ID__ = "<%= serviceId %>";
+    window.__ORDERS__ = <%- JSON.stringify(orders || []) %>;
+  </script>
+
+  <!-- 프론트 JS -->
+  <script src="/javascript/order.js"></script>
+
 </body>
 </html>
