@@ -14,13 +14,13 @@ async function main(){
     );
 
     var service_id = "10000";
-    var input = "아이스크림 5개 주세요";
+    var input = "아아 2개 주세요";
 
 
     keywords = await ai.getMenuKeywords(input)
     console.log(keywords);
     data = await db.fetchData('menu',{
-        select: 'name, price',
+        select: 'menu_id, name, price',
         andConditions: {
             service_id: service_id
         },

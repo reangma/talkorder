@@ -7,6 +7,8 @@ class AI{
         this.AIClient = new GoogleGenAI({
             apiKey: token
         });
+        this.chatHistory = {};
+        //{userId: [{role: 'user'/'assistant', content: '...'}, ...]}
 
     }
     getMenuKeywords(text){
@@ -26,8 +28,14 @@ class AI{
         });
     }
 
-    ask(question, data){
-        var inputContentData = `질문 : ${question}\n관련 데이터: ${JSON.stringify(data)}`;
+    ask(question, data, userId=null){
+        if(userId === null){
+            var beforeChat = "";
+        }
+        else{
+            var beforeChat = this.getChatHistory(userId);
+        }
+        var inputContentData = `이전 대화 : ${beforeChat}\n질문 : ${question}\n관련 데이터: ${JSON.stringify(data)}`;
         return new Promise((resolve, reject)=>{
             this.AIClient.models.generateContent({
                 model: 'gemini-2.5-flash',
@@ -37,11 +45,30 @@ class AI{
                     systemInstruction: config.prompt
                 }
             }).then(response=>{
+                this.addChatHistory(userId, 'user', question);
+                this.addChatHistory(userId, 'assistant', response.text);
                 resolve(response);
             }).catch(err=>{
                 reject(err);
             });
         });
+    }
+    setupChatHistory(userId=null){
+        if(userId === null) return;
+        if(!this.chatHistory[userId])
+            this.chatHistory[userId] = [];
+    }
+    getChatHistory(userId){
+        this.setupChatHistory(userId);
+        return this.chatHistory[userId];
+    }
+    addChatHistory(userId, role, content){
+        if(userId === null) return;
+        this.setupChatHistory(userId);
+        this.chatHistory[userId].push({role, content});
+    }
+    resetChatHistory(userId){
+        this.chatHistory[userId] = [];
     }
 }
 if (require.main === module) {
