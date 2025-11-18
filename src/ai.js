@@ -45,9 +45,11 @@ class AI{
                     systemInstruction: config.prompt
                 }
             }).then(response=>{
+                var result = response.text.replace('```json', '').replace('```','');
+                console.log("AI Raw Response:", result);
                 this.addChatHistory(userId, 'user', question);
-                this.addChatHistory(userId, 'assistant', response.text);
-                resolve(response);
+                this.addChatHistory(userId, 'assistant', JSON.parse(result).responseText);
+                resolve(result);
             }).catch(err=>{
                 reject(err);
             });
