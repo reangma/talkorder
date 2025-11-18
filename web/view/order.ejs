@@ -53,9 +53,7 @@
         <% } else { %>
 
           <% orders.forEach(function(order){ 
-               console.log(order);
                const items = order.order_item || [];
-               console.log(items);
                let total = 0;
                items.forEach(i => total += (i.price_at_order || 0) * (i.count || 0));
           %>

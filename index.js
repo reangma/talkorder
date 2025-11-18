@@ -30,6 +30,7 @@ app.set('views', path.join(__dirname,'web','view'));
 
 // Routesx
 app.use('/', require('./web/routes/order'));
+app.use('/order', require('./web/routes/order'));
 app.use('/api',require('./api/routes/api'));
 app.use('/signup', require('./web/routes/signup'));
 //app.use('/api', require('./api/routes/api'));

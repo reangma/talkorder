@@ -101,8 +101,8 @@ body{
 }
 .badge--pending{ color: var(--info); background: #eff6ff; border-color: #dbeafe; }
 .badge--cooking{ color: #9344ff; background: #f3e8ff; border-color: #e9d5ff; }
-.badge--completed{ color: var(--ok); background: #ecfdf5; border-color: #d1fae5; }
-.badge--rejected{ color: var(--danger); background: #fef2f2; border-color: #fee2e2; }
+.badge--ready{ color: var(--ok); background: #ecfdf5; border-color: #d1fae5; }
+.badge--reject{ color: var(--danger); background: #fef2f2; border-color: #fee2e2; }
 
 /* ====== Detail (right) ====== */
 .detail{ padding: 16px; flex: 1 1 auto; overflow: auto; }

@@ -2,6 +2,7 @@
 const express = require('express');
 const router = express.Router();
 const config = require('../../src/config.json');
+const {Database} = require('../../src/db');
 
 let supaPromise = null;
 // Supabase 클라이언트 생성 (한 번만 만들고 재사용)
@@ -49,7 +50,6 @@ router.get('/order', async (req, res) => {
         `) // 2. ⬅️ "order_item"을 타고, 그 안의 "menu" 테이블의 "name"까지 중첩 조회
       .eq('service_id', serviceId)
       // (가게 사장님은 '완료/취소'된 주문은 볼 필요가 없다고 가정)
-      .in('status', ['pending', 'confirmed']) // ⬅️ 'pending'과 'confirmed' 상태인 주문만
       .order('created_at', { ascending: true }); // ⬅️ 오래된 주문(먼저 들어온 주문)부터
     
     if (error) throw error;
@@ -67,7 +67,6 @@ router.get('/order', async (req, res) => {
     // ]
 
     // [수정] 3) 'order.ejs'로 렌더 (경로 및 변수명 수정)
-    console.log(orders);
     res.render('order', { // ⬅️ '../view/order'가 아닌 'order'
       serviceId,
       orders: orders || [], // ⬅️ 'ordersWithItems'가 아닌 'orders'
@@ -82,13 +81,9 @@ router.get('/order', async (req, res) => {
 
 // ===== 주문 상태 변경 공통 함수 =====
 async function updateOrderStatus(req, res, newStatus) {
-  const serviceIdRaw = req.query.service_id;
-  const serviceId = serviceIdRaw ? parseInt(serviceIdRaw, 10) : NaN;
-  const orderId = req.params.id;
+  const orderId = req.body.order_id;
+  const serviceId = req.body.service_id;
 
-  if (!serviceId || Number.isNaN(serviceId)) {
-    return res.status(400).send('service_id가 필요합니다.');
-  }
 
   try {
     const supa = await getSupabase();
@@ -96,8 +91,7 @@ async function updateOrderStatus(req, res, newStatus) {
     const { error } = await supa
       .from('order')
       .update({ status: newStatus })
-      .eq('order_id', orderId)
-      .eq('service_id', serviceId);
+      .eq('order_id', orderId);
 
     if (error) throw error;
 
@@ -112,20 +106,18 @@ async function updateOrderStatus(req, res, newStatus) {
 }
 
 // 조리 수락
-router.get('/order/:id/accept', (req, res) =>
-  updateOrderStatus(req, res, 'cooking'),
-);
-
-// 조리 완료
-router.get('/order/:id/complete', (req, res) =>
-  updateOrderStatus(req, res, 'ready'),
-);
-
-// 주문 거절
-router.get('/order/:id/reject', (req, res) =>
-  updateOrderStatus(req, res, 'declined'),
-);
-
+router.post('/', async (req, res) => {
+  switch (req.body.action) {
+    case 'accept':
+      return await updateOrderStatus(req, res, 'cooking');
+    case 'complete':
+      return await updateOrderStatus(req, res, 'ready');
+    case 'reject':
+      return await updateOrderStatus(req, res, 'reject');
+    default:
+      return res.status(400).send('알 수 없는 액션입니다.');
+  }
+});
 // DB 헬스체크
 router.get('/health/db', async (req, res) => {
   try {
