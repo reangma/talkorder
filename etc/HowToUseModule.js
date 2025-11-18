@@ -14,7 +14,7 @@ async function main(){
     );
 
     var service_id = "10000";
-    var input = "어떤 메뉴들 있어요?";
+    var input = "아이스크림 5개 주세요";
 
 
     keywords = await ai.getMenuKeywords(input)
