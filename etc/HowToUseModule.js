@@ -15,12 +15,12 @@ async function main(){
 
     // (수정) DB 스키마에 맞게 '숫자'로, 100000으로 가정
     var service_id = 10000; 
-    var input = "아아 2개 주세요";
+    var input = "아아 1잔에 라떼 한잔이요";
     var userId = "6123"; // (가정) 카톡봇에서 가져온 ID
 
     // 1. RAG - DB 검색
-    // const keywords = await ai.getMenuKeywords(input);
-    const keywords = ["아아", "2개", "아이스", "아메리카노"];
+    const keywords = await ai.getMenuKeywords(input);
+    // const keywords = ["아아", "2개", "아이스", "아메리카노"];
     console.log("AI 키워드:", keywords);
     const dbData = await db.fetchData('menu',{
         select: 'menu_id, name, price',
@@ -46,8 +46,10 @@ async function main(){
     let orderToSave = parsedData.orderJson; 
 
     // 5. 서버 정보 추가 (AI가 몰랐던 정보)
-    orderToSave.user_id = userId;
-    orderToSave.service_id = service_id;
+    if(!(orderToSave === null || orderToSave === undefined)){
+        orderToSave.user_id = userId;
+        orderToSave.service_id = service_id;
+    }
     
     // 6. DB에 'order' 저장
     // [수정] RPC 함수 파라미터에 맞게 'orderToSave' 객체를 전달
@@ -55,8 +57,8 @@ async function main(){
     
     console.log("DB 저장 성공! 주문번호:", displayOrderId);
 }
-
-main().catch(err => {
-    // [수정] 비동기 오류를 잡기 위해 .catch() 추가
-    console.error("Main 함수 실행 중 치명적 오류:", err);
-});
+main()
+// main().catch(err => {
+//     // [수정] 비동기 오류를 잡기 위해 .catch() 추가
+//     console.error("Main 함수 실행 중 치명적 오류:", err);
+// });

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원가입 페이지</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .register-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 340px;
+        }
+
+        .register-container h2 {
+            text-align: center;
+            margin-bottom: 25px; /* 제목 간격 줄임 */
+            color: #333;
+        }
+
+        /* 📌 입력칸 간격 줄인 버전 */
+        .register-container input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;   /* ← 기존 12px → 8px */
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        /* 버튼도 간격 조정 */
+        .register-container button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .register-container button:hover {
+            background-color: #1976D2;
+        }
+
+        .register-container .links {
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .register-container .links a {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .register-container .links a:hover {
+            text-decoration: underline;
+        }
+
+        /* 비밀번호 불일치 알림 */
+        .error-text {
+            color: red;
+            font-size: 12px;
+            margin-top: -3px;
+            margin-bottom: 3px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-container">
+        <h2>회원가입</h2>
+
+        <form action="/signup" method="POST" onsubmit="return checkPassword()">
+
+            <input type="text" name="store_name" placeholder="가게 이름" required>
+            <input type="text" name="bot_id" placeholder="봇 ID" required>
+            <input type="text" name="id" placeholder="아이디" required>
+
+            <input type="password" id="password" name="password" placeholder="비밀번호" required>
+            <input type="password" id="password_confirm" placeholder="비밀번호 확인" required>
+
+            <p id="pwError" class="error-text">비밀번호가 일치하지 않습니다.</p>
+
+            <button type="submit">회원가입</button>
+        </form>
+
+        <div class="links">
+            <a href="login.html">로그인으로 돌아가기</a>
+        </div>
+    </div>
+
+<script>
+function checkPassword() {
+    const pw = document.getElementById("password").value;
+    const pw2 = document.getElementById("password_confirm").value;
+    const error = document.getElementById("pwError");
+
+    if (pw !== pw2) {
+        error.style.display = "block";
+        return false;
+    }
+
+    return true;
+}
+</script>
+
+</body>
+</html>

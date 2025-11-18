@@ -53,7 +53,9 @@
         <% } else { %>
 
           <% orders.forEach(function(order){ 
-               const items = order.items || [];
+               console.log(order);
+               const items = order.order_item || [];
+               console.log(items);
                let total = 0;
                items.forEach(i => total += (i.price_at_order || 0) * (i.count || 0));
           %>
@@ -70,7 +72,8 @@
                       st === 'pending'  ? '대기' :
                       st === 'cooking'  ? '조리중' :
                       st === 'ready'    ? '조리완료' :
-                      st === 'declined' ? '거절' : st;
+                      st === 'reject' ? '거절' :
+                      st === 'canceled' ? '취소' : st;
                   %>
                   <%= label %>
                 </span>
@@ -127,7 +130,7 @@
   </script>
 
   <!-- 프론트 JS -->
-  <script src="/javascript/order.js"></script>
+  <script src="web/javascript/order.js"></script>
 
 </body>
 </html>

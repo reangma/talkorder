@@ -28,49 +28,49 @@ router.get('/order', async (req, res) => {
   try {
     const supa = await getSupabase();
 
-    // 1) 주문 목록 가져오기
+    // [수정] 1) N+1 문제를 해결하기 위해 JOIN을 사용한 단일 쿼리
     const { data: orders, error } = await supa
-      .from('order')
-      .select('order_id, service_id, status, created_at')
+      .from('order') // 1. "order" 테이블에서 시작
+      .select(`
+            display_id, 
+            order_id, 
+            status, 
+            created_at, 
+            total_price,
+            
+            order_item (
+              count,
+              price_at_order,
+              
+              menu (
+                name 
+              )
+            )
+        `) // 2. ⬅️ "order_item"을 타고, 그 안의 "menu" 테이블의 "name"까지 중첩 조회
       .eq('service_id', serviceId)
-      .order('created_at', { ascending: true });
-
+      // (가게 사장님은 '완료/취소'된 주문은 볼 필요가 없다고 가정)
+      .in('status', ['pending', 'confirmed']) // ⬅️ 'pending'과 'confirmed' 상태인 주문만
+      .order('created_at', { ascending: true }); // ⬅️ 오래된 주문(먼저 들어온 주문)부터
+    
     if (error) throw error;
 
-    // 2) 날짜별 일일 주문번호 생성 + 주문 아이템 붙이기
-    const counterByDate = {}; // { '20251113': 1, 2, ... }
-    const ordersWithItems = [];
+    // [수정] 2) for 루프가 더 이상 필요 없습니다.
+    // 'orders' 변수 자체가 이미 아래와 같은 "중첩된" 구조입니다.
+    // [
+    //   { 
+    //     display_id: '2025111801', 
+    //     order_item: [
+    //       { count: 2, menu: { name: '아메리카노' } },
+    //       { count: 1, menu: { name: '크루아상' } }
+    //     ]
+    //   }, ...
+    // ]
 
-    for (const o of orders || []) {
-      const d = new Date(o.created_at);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      const dateKey = `${y}${m}${day}`;
-      const seq =
-        (counterByDate[dateKey] = (counterByDate[dateKey] || 0) + 1);
-
-      const displayOrderNo = `${dateKey}${String(seq).padStart(2, '0')}`; // 2025111301
-
-      // 주문 아이템 조회
-      const { data: items, error: itemErr } = await supa
-        .from('order_item')
-        .select('menu_name, count, price_at_order')
-        .eq('order_id', o.order_id);
-
-      if (itemErr) throw itemErr;
-
-      ordersWithItems.push({
-        ...o,
-        displayOrderNo,
-        items: items || [],
-      });
-    }
-
-    // order.ejs 로 렌더 (네가 가지고 있는 기존 템플릿 그대로 사용 가능)
-    res.render('order', {
+    // [수정] 3) 'order.ejs'로 렌더 (경로 및 변수명 수정)
+    console.log(orders);
+    res.render('order', { // ⬅️ '../view/order'가 아닌 'order'
       serviceId,
-      orders: ordersWithItems,
+      orders: orders || [], // ⬅️ 'ordersWithItems'가 아닌 'orders'
     });
   } catch (e) {
     console.error(e);

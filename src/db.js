@@ -102,10 +102,10 @@ class Database {
         console.log("[DB] 주문 데이터 트랜잭션 처리 시작:", orderData);
         // (RPC 함수에 전달할 파라미터 이름과 일치시켜야 함)
         const rpcParams = {
-            user_id: orderData.user_id,
-            service_id: orderData.service_id,
-            total_price: orderData.total_price,
-            order_item: orderData.items // JSON 배열
+            user_id_input: orderData.user_id,
+            service_id_input: orderData.service_id,
+            total_price_input: orderData.total_price,
+            items_input: orderData.items // JSON 배열
         };
 
         const { data, error } = await this.supabase

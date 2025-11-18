@@ -17,7 +17,8 @@ function statusText(s) {
     case 'pending':  return '대기';
     case 'cooking':  return '조리중';
     case 'ready':    return '조리완료';
-    case 'declined': return '거절';
+    case 'reject': return '거절';
+    case 'canceled': return '취소';
     default:         return s || '';
   }
 }
@@ -35,7 +36,7 @@ function renderList() {
 
     if (!term) return true;
 
-    const menus = (o.items || []).map(it => it.menu_name || '').join(' ');
+    const menus = (o.items || []).map(it => it.menu.name || '').join(' ');
     const text =
       String(o.displayOrderNo || o.order_id) + ' ' +
       (o.customer_name || '') + ' ' +
@@ -138,6 +139,7 @@ function renderDetail(orderId) {
 $list?.addEventListener('click', e => {
   const card = e.target.closest('.order-card');
   if (!card) return;
+  console.log(card);
   renderDetail(card.dataset.id);
 });
 
