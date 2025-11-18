@@ -14,7 +14,7 @@ async function main(){
     );
 
     var service_id = "10000";
-    var input = "아이스 아메리카노 1잔에 아이스 라떼 1잔 주문할게요";
+    var input = "어떤 메뉴들 있어요?";
 
 
     keywords = await ai.getMenuKeywords(input)
@@ -28,6 +28,11 @@ async function main(){
             name: keywords
         }
     })
+    ai.ask(input, data).then(response=>{
+        console.log(response.text);
+    }).catch(err=>{
+        console.error(err);
+    });
     console.log(data);
 
 }
