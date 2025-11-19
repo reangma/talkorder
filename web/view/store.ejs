@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>가게 메뉴 관리</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #f7f7f7;
+    display: flex;
+    margin: 0;
+    height: 100vh;
+  }
+
+  /* 좌측 메뉴 관리 */
+  .store-container {
+    background-color: #fff;
+    padding: 30px;
+    width: 50vw;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    table-layout: fixed;
+  }
+
+  th, td {
+    border: 1px solid #ddd;
+    text-align: center;
+    white-space: nowrap;
+    height: 40px;
+  }
+
+  th { background-color: #f4f4f4; }
+
+  input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  .action-btn { border: none; background: none; cursor: pointer; }
+  .edit { color: #2980b9; }
+  .delete { color: #e74c3c; }
+
+  /* 우측 영역 */
+  .stats-container {
+    width: 50vw;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    background-color: #f0f0f0;
+  }
+
+  /* 2×2 통계 박스 */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+  }
+
+  .stat-box {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+
+  .stat-box p { font-size: 20px; font-weight: bold; margin-top: 10px; }
+
+  /* 주문 관리 박스 */
+  .order-box {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-top: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+
+  .order-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+  }
+
+  .order-table th,
+  .order-table td {
+    border: 1px solid #ddd;
+    text-align: center;
+    padding: 10px;
+    background: #fafafa;
+  }
+
+  .order-table th {
+    background: #f0f0f0;
+    font-weight: bold;
+  }
+
+  .logout-btn {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: auto;
+    align-self: flex-end;
+  }
+</style>
+</head>
+<body>
+
+<!-- 좌측 메뉴 관리 -->
+<div class="store-container">
+  <h2>가게 메뉴 관리</h2>
+
+  <input id="menuName" type="text" placeholder="메뉴 이름 입력">
+  <input id="menuPrice" type="number" placeholder="가격 입력 (원)">
+  <select id="menuStatus">
+    <option value="판매중">판매중</option>
+    <option value="품절">품절</option>
+  </select>
+
+  <p class="tip">↩ Enter 키로 메뉴 추가</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>메뉴 이름</th>
+        <th>가격</th>
+        <th>상태</th>
+        <th>관리</th>
+      </tr>
+    </thead>
+    <tbody id="menuTableBody"></tbody>
+  </table>
+</div>
+
+<!-- 우측 영역 -->
+<div class="stats-container">
+
+  <!-- 2×2 통계 박스 -->
+  <div class="stat-grid">
+    <div class="stat-box">
+      <h3>오늘 총 매출</h3>
+      <p id="totalSales">0원</p>
+    </div>
+    <div class="stat-box">
+      <h3>오늘 주문 수</h3>
+      <p id="orderCount">0</p>
+    </div>
+    <div class="stat-box">
+      <h3>방문자</h3>
+      <p id="visitorCount">0</p>
+    </div>
+    <div class="stat-box">
+      <h3>인기 메뉴</h3>
+      <p id="popularMenu">없음</p>
+    </div>
+  </div>
+
+  <!-- 주문 상태 관리 박스 -->
+  <div class="order-box">
+    <h3>주문 상태 관리</h3>
+
+    <table class="order-table">
+      <thead>
+        <tr>
+          <th>주문 번호</th>
+          <th>메뉴</th>
+          <th>상태</th>
+        </tr>
+      </thead>
+      <tbody id="orderTableBody">
+        <!-- JS로 주문이 들어오면 추가 가능 -->
+      </tbody>
+    </table>
+  </div>
+
+  <button class="logout-btn" onclick="logout()">로그아웃</button>
+</div>
+
+<script>
+/* 메뉴 입력 DOM */
+const menuNameInput = document.getElementById("menuName");
+const menuPriceInput = document.getElementById("menuPrice");
+const menuStatusSelect = document.getElementById("menuStatus");
+const menuTableBody = document.getElementById("menuTableBody");
+
+/* 메뉴 추가 */
+function addMenu() {
+  const name = menuNameInput.value.trim();
+  const price = parseInt(menuPriceInput.value.trim());
+  const status = menuStatusSelect.value;
+
+  if (!name || isNaN(price)) return;
+
+  const tr = document.createElement("tr");
+  tr.innerHTML = `
+    <td>${name}</td>
+    <td>${price}원</td>
+    <td>${status}</td>
+    <td>
+      <button class="action-btn edit">수정</button>
+      <button class="action-btn delete">삭제</button>
+    </td>
+  `;
+
+  tr.querySelector(".delete").onclick = () => tr.remove();
+
+  tr.querySelector(".edit").onclick = () => {
+    const newName = prompt("메뉴 이름 수정", name);
+    const newPrice = prompt("가격 수정", price);
+    const newStatus = prompt("상태 수정", status);
+
+    if(newName) tr.children[0].innerText = newName;
+    if(newPrice) tr.children[1].innerText = newPrice + "원";
+    if(newStatus) tr.children[2].innerText = newStatus;
+  };
+
+  menuTableBody.appendChild(tr);
+
+  menuNameInput.value = "";
+  menuPriceInput.value = "";
+}
+
+/* 로그아웃 */
+function logout() {
+  alert("로그아웃 되었습니다.");
+  location.href = "login.html";
+}
+
+setTimeout(logout, 30 * 60 * 1000);
+
+/* Enter로 메뉴 추가 */
+[menuNameInput, menuPriceInput].forEach(input => {
+  input.addEventListener("keypress", e => {
+    if (e.key === "Enter") addMenu();
+  });
+});
+</script>
+
+</body>
+</html>
