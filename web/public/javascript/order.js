@@ -114,7 +114,7 @@ function renderDetail(orderId) {
         : '';
 
     $detail.innerHTML = `
-        <div class="kv"><div class="k">주문번호</div><div class="v">#${o.displayOrderNo || o.order_id}</div></div>
+        <div class="kv"><div class="k">주문번호</div><div class="v">#${o.display_id || o.order_id}</div></div>
         <div class="kv"><div class="k">상태</div><div class="v">${statusText(o.status)}</div></div>
         <div class="kv"><div class="k">시간</div><div class="v">${createdAt}</div></div>
         <div class="line"></div>
