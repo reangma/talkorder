@@ -15,12 +15,12 @@ async function main(){
 
     // (수정) DB 스키마에 맞게 '숫자'로, 100000으로 가정
     var service_id = 10000; 
-    var input = "아아 2잔, 뜨아 1잔, 라떼 1잔 주세요";
+    var input = "아아 2잔 주세요";
     var userId = "6123"; // (가정) 카톡봇에서 가져온 ID
 
     // 1. RAG - DB 검색
-    const keywords = await ai.getMenuKeywords(input);
-    // const keywords = ["아아", "2개", "아이스", "아메리카노"];
+    // const keywords = await ai.getMenuKeywords(input);
+    const keywords = ["아아", "2잔", "아이스", "아메리카노"];
     console.log("AI 키워드:", keywords);
     const dbData = await db.fetchData('menu',{
         select: 'menu_id, name, price',
