@@ -15,7 +15,7 @@ async function main(){
 
     // (수정) DB 스키마에 맞게 '숫자'로, 100000으로 가정
     var service_id = 10000; 
-    var input = "아아, 뜨아, 라떼 한잔씩 주세요";
+    var input = "아아 2잔, 뜨아 1잔, 라떼 1잔 주세요";
     var userId = "6123"; // (가정) 카톡봇에서 가져온 ID
 
     // 1. RAG - DB 검색

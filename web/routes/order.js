@@ -67,6 +67,7 @@ router.get('/order', async (req, res) => {
     // ]
 
     // [수정] 3) 'order.ejs'로 렌더 (경로 및 변수명 수정)
+    console.log(orders);
     res.render('order', { // ⬅️ '../view/order'가 아닌 'order'
       serviceId,
       orders: orders || [], // ⬅️ 'ordersWithItems'가 아닌 'orders'
