@@ -50,7 +50,7 @@ router.get('/order', async (req, res) => {
         `) // 2. ⬅️ "order_item"을 타고, 그 안의 "menu" 테이블의 "name"까지 중첩 조회
       .eq('service_id', serviceId)
       // (가게 사장님은 '완료/취소'된 주문은 볼 필요가 없다고 가정)
-      .order('created_at', { ascending: true }); // ⬅️ 오래된 주문(먼저 들어온 주문)부터
+      .order('created_at', { ascending: false }); // ⬅️ 오래된 주문(먼저 들어온 주문)부터
     
     if (error) throw error;
 
