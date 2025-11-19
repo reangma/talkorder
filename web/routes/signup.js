@@ -9,14 +9,14 @@ router.get('/', async (req, res) => {
 });   
 router.post('/', async (req, res) => {
     const db = new Database();
-    const id = req.body.id;
+    const { id, store_name, bot_id, password } = req.body;
 
     await db.insertData('service', {
         id: id,
         name: req.body.store_name,
         bot_id: req.body.bot_id
     });
-    const { store_name, bot_id } = req.body;
+    
 });
 
 module.exports = router;
