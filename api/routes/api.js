@@ -97,12 +97,11 @@ router.post('/', async (req, res) => {
         if(!(orderToSave === null || orderToSave === undefined)){
             orderToSave.user_id = user_id;
             orderToSave.service_id = service_id;
+            console.log(orderToSave);
+            const displayOrderId = await db.insertData('order', orderToSave);
+            // (4) AI에게 이 userMessage를 보내서 답변을 받습니다. (지금은 테스트 중)
         }
-        console.log(orderToSave);
-        const displayOrderId = await db.insertData('order', orderToSave);
-        // (4) AI에게 이 userMessage를 보내서 답변을 받습니다. (지금은 테스트 중)
         const aiResponseText = `${parsedData.responseText}`;
-
 
         const responseBody = {
             version: "2.0",
