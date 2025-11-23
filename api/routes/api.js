@@ -56,6 +56,32 @@ router.post('/', async (req, res) => {
         res.status(200).json(responseBody);
         return;
     }
+    else if(userMessage.includes("메뉴")){
+        const data = await db.fetchData('menu',{
+            select: 'menu_id, name, price',
+            andConditions: {
+                service_id: service_id
+            }
+        })
+        let menuListText = "현재 제공되는 메뉴는 다음과 같습니다:\n";
+        data.forEach(item => {
+            menuListText += `- ${item.name}: ${item.price}원\n`;
+        });
+        const responseBody = {
+            version: "2.0",
+            template: {
+                outputs: [
+                    {
+                        simpleText: {
+                            text: menuListText
+                        }
+                    }
+                ]
+            }
+        };
+        res.status(200).json(responseBody);
+        return;
+    }
     else{
         res.status(200).json({
             version: "2.0",
