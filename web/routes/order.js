@@ -16,7 +16,7 @@ async function getSupabase() {
 }
 
 // GET /order?service_id=10000
-router.get('/order', async (req, res) => {
+router.get('/', async (req, res) => {
   const serviceIdRaw = req.query.service_id;
   const serviceId = serviceIdRaw ? parseInt(serviceIdRaw, 10) : NaN;
 
