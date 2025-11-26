@@ -11,7 +11,6 @@ router.post('/', async (req, res) => {
   const db = new Database();
   const coder = new encoding();
   const { id, password } = req.body;
-
   if (!id || !password) {
     return res
       .status(400)
@@ -24,13 +23,14 @@ router.post('/', async (req, res) => {
       select: 'service_id, name, bot_id, id, password',
       andConditions: { id},
     });
-
+    checkPs = await coder.check(rows[0].password, password);
+    console.log(checkPs)
     if (!rows || rows.length === 0) {
       return res
         .status(401)
         .render('login', { message: null, error: '아이디 또는 비밀번호가 올바르지 않습니다.' });
     }
-    else if(await coder.check(rows[0].password, password)){
+    else if(!checkPs){
       return res
         .status(401)
         .render('login', { message: null, error: '아이디 또는 비밀번호가 올바르지 않습니다.' });
