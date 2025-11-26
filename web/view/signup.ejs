@@ -85,6 +85,12 @@
 
     <div class="register-container">
         <h2>회원가입</h2>
+        <% if (message) { %>
+            <p style="color: green; font-size: 13px; margin: 6px 0;"><%= message %></p>
+        <% } %>
+        <% if (error) { %>
+            <p style="color: red; font-size: 13px; margin: 6px 0;"><%= error %></p>
+        <% } %>
 
         <form action="/signup" method="POST" onsubmit="return checkPassword()">
 
@@ -101,7 +107,7 @@
         </form>
 
         <div class="links">
-            <a href="login.html">로그인으로 돌아가기</a>
+            <a href="/login">로그인으로 돌아가기</a>
         </div>
     </div>
 

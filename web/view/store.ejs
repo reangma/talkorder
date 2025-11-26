@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>가게 메뉴 관리</title>
+
 <style>
   body {
     font-family: Arial, sans-serif;
@@ -13,7 +14,6 @@
     height: 100vh;
   }
 
-  /* 좌측 메뉴 관리 */
   .store-container {
     background-color: #fff;
     padding: 30px;
@@ -40,17 +40,32 @@
 
   th { background-color: #f4f4f4; }
 
+  /* ✔ input과 select 동일 스타일로 통일 */
   input, select {
     width: 100%;
-    padding: 10px;
+    padding: 12px;
     margin: 6px 0;
     border-radius: 6px;
     border: 1px solid #ccc;
+    font-size: 15px;
+    height: 45px;
+    box-sizing: border-box;
   }
 
-  .action-btn { border: none; background: none; cursor: pointer; }
-  .edit { color: #2980b9; }
-  .delete { color: #e74c3c; }
+  /* 삭제 버튼 박스 스타일 */
+  .delete-box {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .delete-box:hover {
+    background: #c0392b;
+  }
 
   /* 우측 영역 */
   .stats-container {
@@ -62,7 +77,6 @@
     background-color: #f0f0f0;
   }
 
-  /* 2×2 통계 박스 */
   .stat-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -79,34 +93,7 @@
 
   .stat-box p { font-size: 20px; font-weight: bold; margin-top: 10px; }
 
-  /* 주문 관리 박스 */
-  .order-box {
-    background: white;
-    padding: 25px;
-    border-radius: 10px;
-    margin-top: 20px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  }
-
-  .order-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 15px;
-  }
-
-  .order-table th,
-  .order-table td {
-    border: 1px solid #ddd;
-    text-align: center;
-    padding: 10px;
-    background: #fafafa;
-  }
-
-  .order-table th {
-    background: #f0f0f0;
-    font-weight: bold;
-  }
-
+  /* ✔ 로그아웃 버튼 두껍게 */
   .logout-btn {
     background-color: #e74c3c;
     color: white;
@@ -116,6 +103,8 @@
     cursor: pointer;
     margin-top: auto;
     align-self: flex-end;
+    font-weight: bold;
+    font-size: 16px;
   }
 </style>
 </head>
@@ -124,6 +113,12 @@
 <!-- 좌측 메뉴 관리 -->
 <div class="store-container">
   <h2>가게 메뉴 관리</h2>
+
+  <% if (user && user.store_name) { %>
+    <p style="margin:4px 0 10px 0; color:#555; font-size:14px;">
+      <strong><%= user.store_name %></strong> (서비스ID: <%= user.service_id || '없음' %>, 봇ID: <%= user.bot_id || '없음' %>)
+    </p>
+  <% } %>
 
   <input id="menuName" type="text" placeholder="메뉴 이름 입력">
   <input id="menuPrice" type="number" placeholder="가격 입력 (원)">
@@ -147,108 +142,129 @@
   </table>
 </div>
 
-<!-- 우측 영역 -->
+<!-- 우측 통계 -->
 <div class="stats-container">
 
-  <!-- 2×2 통계 박스 -->
   <div class="stat-grid">
     <div class="stat-box">
       <h3>오늘 총 매출</h3>
       <p id="totalSales">0원</p>
     </div>
+
     <div class="stat-box">
       <h3>오늘 주문 수</h3>
       <p id="orderCount">0</p>
     </div>
-    <div class="stat-box">
-      <h3>방문자</h3>
-      <p id="visitorCount">0</p>
-    </div>
-    <div class="stat-box">
-      <h3>인기 메뉴</h3>
-      <p id="popularMenu">없음</p>
-    </div>
-  </div>
-
-  <!-- 주문 상태 관리 박스 -->
-  <div class="order-box">
-    <h3>주문 상태 관리</h3>
-
-    <table class="order-table">
-      <thead>
-        <tr>
-          <th>주문 번호</th>
-          <th>메뉴</th>
-          <th>상태</th>
-        </tr>
-      </thead>
-      <tbody id="orderTableBody">
-        <!-- JS로 주문이 들어오면 추가 가능 -->
-      </tbody>
-    </table>
   </div>
 
   <button class="logout-btn" onclick="logout()">로그아웃</button>
 </div>
 
 <script>
-/* 메뉴 입력 DOM */
 const menuNameInput = document.getElementById("menuName");
 const menuPriceInput = document.getElementById("menuPrice");
 const menuStatusSelect = document.getElementById("menuStatus");
 const menuTableBody = document.getElementById("menuTableBody");
 
-/* 메뉴 추가 */
-function addMenu() {
-  const name = menuNameInput.value.trim();
-  const price = parseInt(menuPriceInput.value.trim());
-  const status = menuStatusSelect.value;
+const userData = <%- JSON.stringify(user || {}) %>;
 
-  if (!name || isNaN(price)) return;
+async function loadMenus() {
+  if (!userData.service_id) return;
+  try {
+    const resp = await fetch(`/store/menu?service_id=${encodeURIComponent(userData.service_id)}`);
+    const body = await resp.json();
+    if (!resp.ok) return;
 
+    menuTableBody.innerHTML = '';
+    (body.items || []).forEach(item => {
+      appendRow(item.menu_id, item.name, item.price, item.status);
+    });
+  } catch (err) {}
+}
+
+function appendRow(menu_id, name, price, status) {
   const tr = document.createElement("tr");
   tr.innerHTML = `
     <td>${name}</td>
     <td>${price}원</td>
-    <td>${status}</td>
+    <td>${status || "판매중"}</td>
     <td>
-      <button class="action-btn edit">수정</button>
-      <button class="action-btn delete">삭제</button>
+      <button class="delete-box">삭제</button>
     </td>
   `;
 
-  tr.querySelector(".delete").onclick = () => tr.remove();
+  // 삭제 버튼 클릭 시 DB 삭제 요청
+  tr.querySelector(".delete-box").onclick = async () => {
+    if (!confirm("정말 삭제하시겠습니까?")) return;
 
-  tr.querySelector(".edit").onclick = () => {
-    const newName = prompt("메뉴 이름 수정", name);
-    const newPrice = prompt("가격 수정", price);
-    const newStatus = prompt("상태 수정", status);
+    try {
+      const resp = await fetch(`/store/menu/${menu_id}`, {
+        method: "DELETE"
+      });
 
-    if(newName) tr.children[0].innerText = newName;
-    if(newPrice) tr.children[1].innerText = newPrice + "원";
-    if(newStatus) tr.children[2].innerText = newStatus;
+      const body = await resp.json();
+      if (!resp.ok) {
+        alert(body.error || "삭제 실패");
+        return;
+      }
+
+      // 삭제 성공 → 화면에서 제거
+      tr.remove();
+
+    } catch (err) {
+      console.error("삭제 오류:", err);
+      alert("삭제 중 오류가 발생했습니다.");
+    }
   };
 
   menuTableBody.appendChild(tr);
-
-  menuNameInput.value = "";
-  menuPriceInput.value = "";
 }
 
-/* 로그아웃 */
+
+async function addMenu() {
+    const name = menuNameInput.value.trim();
+    const price = parseInt(menuPriceInput.value.trim(), 10);
+    const status = menuStatusSelect.value;
+
+    if (!name || isNaN(price)) return;
+
+    if (!userData.service_id) {
+        alert("서비스 ID가 없습니다.");
+        return;
+    }
+
+    try {
+        await fetch('/store/menu', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ service_id: userData.service_id, name, price, status })
+        });
+    } catch (err) {
+        alert("메뉴 저장 중 오류 발생");
+    }
+
+    // 임시 menu_id 생성 (클라이언트에서 사용, DB 저장과 상관 없음)
+    const tempMenuId = Date.now(); // 현재 시간(ms)으로 임시 ID 생성
+    appendRow(tempMenuId, name, price, status);
+
+    menuNameInput.value = "";
+    menuPriceInput.value = "";
+}
+
+
+
 function logout() {
   alert("로그아웃 되었습니다.");
-  location.href = "login.html";
+  location.href = "/login";
 }
 
-setTimeout(logout, 30 * 60 * 1000);
-
-/* Enter로 메뉴 추가 */
 [menuNameInput, menuPriceInput].forEach(input => {
   input.addEventListener("keypress", e => {
     if (e.key === "Enter") addMenu();
   });
 });
+
+loadMenus();
 </script>
 
 </body>
