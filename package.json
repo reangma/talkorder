@@ -3,6 +3,7 @@
     "@google/genai": "^1.28.0",
     "@supabase/supabase-js": "^2.78.0",
     "axios": "^1.13.2",
+    "bcrypt": "^6.0.0",
     "ejs": "^3.1.10",
     "express": "^5.1.0"
   }
