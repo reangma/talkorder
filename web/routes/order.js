@@ -16,14 +16,16 @@ async function getSupabase() {
 }
 
 // GET /order?service_id=10000
-router.get('/order', async (req, res) => {
+router.get('/', async (req, res) => {
   const serviceIdRaw = req.query.service_id;
   const serviceId = serviceIdRaw ? parseInt(serviceIdRaw, 10) : NaN;
 
   if (!serviceId || Number.isNaN(serviceId)) {
-    return res
-      .status(400)
-      .send('service_id가 필요합니다. 예: /order?service_id=10000');
+    // return res
+    //   .status(400)
+    //   .send('service_id가 필요합니다. 예: /order?service_id=10000');
+    res.write("<script>alert('Need service_id. ex) /order?service_id=10000')</script>");
+    return
   }
 
   try {

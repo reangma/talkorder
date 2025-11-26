@@ -29,7 +29,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname,'web','view'));
 
 // Routesx
-app.use('/', require('./web/routes/order'));
+// app.use('/', require('./web/routes/order'));
 app.use('/order', require('./web/routes/order'));
 app.use('/api',require('./api/routes/api'));
 app.use('/store', require('./web/routes/store'));
@@ -38,7 +38,7 @@ app.use('/login', require('./web/routes/login'));
 //app.use('/api', require('./api/routes/api'));
 
 app.get('/', (req, res) => {
-  res.redirect('/order?service_id=10000');
+  res.redirect('/order');
 });
 
 app.listen(port, "0.0.0.0", () => {
