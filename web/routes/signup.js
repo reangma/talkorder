@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const {Database} = require('../../src/db');
 const config = require('../../src/config');
+const {encoding} = require("../../src/encoding");
 
 
 router.get('/', async (req, res) => {
@@ -9,6 +10,7 @@ router.get('/', async (req, res) => {
 });   
 router.post('/', async (req, res) => {
     const db = new Database();
+    const coder = new encoding();
     const { id, store_name, bot_id, password } = req.body;
 
     if (!id || !store_name || !bot_id || !password) {
@@ -22,7 +24,7 @@ router.post('/', async (req, res) => {
             id,
             name: store_name,
             bot_id,
-            password,
+            password:await coder.encode(password),
             created_at: new Date().toISOString()
         });
         return res.render('signup', { message: '가입/저장되었습니다.', error: null });

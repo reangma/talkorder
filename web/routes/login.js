@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { Database } = require('../../src/db');
+const {encoding} = require("../../src/encoding");
 
 router.get('/', (req, res) => {
   res.render('login', { message: null, error: null });
@@ -8,6 +9,7 @@ router.get('/', (req, res) => {
 
 router.post('/', async (req, res) => {
   const db = new Database();
+  const coder = new encoding();
   const { id, password } = req.body;
 
   if (!id || !password) {
@@ -19,11 +21,16 @@ router.post('/', async (req, res) => {
   try {
     // service 테이블에 가입된 계정으로 로그인 검증
     const rows = await db.fetchData('service', {
-      select: 'service_id, name, bot_id, id',
-      andConditions: { id, password },
+      select: 'service_id, name, bot_id, id, password',
+      andConditions: { id},
     });
 
     if (!rows || rows.length === 0) {
+      return res
+        .status(401)
+        .render('login', { message: null, error: '아이디 또는 비밀번호가 올바르지 않습니다.' });
+    }
+    else if(await coder.check(rows[0].password, password)){
       return res
         .status(401)
         .render('login', { message: null, error: '아이디 또는 비밀번호가 올바르지 않습니다.' });
