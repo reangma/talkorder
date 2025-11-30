@@ -15,7 +15,7 @@ class AI{
         return new Promise((resolve, reject)=>{
             this.AIClient.models.generateContent({
                 model: 'gemini-2.5-flash',
-                contents:`다음 문장에서 데이터베이스를 검색할 키워드를 뽑아줘. 아아 같이 줄인말도 풀어서 작성해줘. 뜨아(뜨거운 아메리카노, 따듯한 아메리카노) 처럼 애매한것들도 모두 출력시켜줘. 겹쳐도 돼 매뉴 문장: ${text}`,
+                contents:`다음 문장에서 데이터베이스를 검색할 키워드를 뽑아줘. 아아 같이 줄인말도 풀어서 작성해줘. 뜨아(뜨거운 아메리카노, 따듯한 아메리카노) 처럼 애매한것들도 모두 출력시켜줘. 초코케이크 같이 붙어 있는 단어도 초코, 케이크도 같이 출력시켜줘. 딸기 라떼 같이 떨어져 있는 단어에서도 붙인 단어도 모두 출력시켜줘. 겹쳐도 돼 매뉴 문장: ${text}`,
                 maxOutputTokens: 256,
                 config:{
                     systemInstruction: "해당 키워드를 , 로 구분하여 출력해줘."

@@ -33,8 +33,9 @@ router.post('/', async (req, res) => {
 
     var service_id = await db.fetchData('service',{
         select: 'service_id',
-        andConditions: { bot_id: bot_id.replace('!','') }
+        andConditions: { bot_id: bot_id.replace('!','').replace(" ","") }
     })
+    console.log(service_id)
     service_id = service_id[0].service_id;
     // (3) userMessage 변수에 "채팅친 내용"이 잘 들어갔는지 확인
     console.log(`사용자 메시지: ${userMessage}`);
