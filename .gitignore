@@ -1,1 +1,5 @@
 /node_modules
+# secrets
+config.json
+src/config.json
+.env
